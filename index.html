@@ -326,13 +326,14 @@ if (Number(button.dataset.journey) === 14) {
   source.textContent = '地方储备管理实例 · 重庆市城口县（第六条）';
   journeyDetail.append(source);
 }
-if(Number(button.dataset.journey)===47){const source=document.createElement('a');source.href='https://www.ndrc.gov.cn/fzggw/jgsj/zys/sjdt/202105/t20210508_1279453.html';source.target='_blank';source.rel='noopener';source.textContent='国家发展改革委 · 项目代码申请时点';journeyDetail.append(source);}if ([8,39,5].includes(Number(button.dataset.journey))){const link=document.createElement('a');const scheme=Number(button.dataset.journey)===5;link.href=scheme?'https://www.wuzhong.gov.cn/sy/gsgg/202411/P020241121526222966570.pdf':'https://fgw.beijing.gov.cn/fgwzwgk/2024zcwj/flfggz/fg/xzfg/202004/t20200421_3728867.htm';link.textContent=scheme?'地方方案实例 · 吴忠市':'依据 · 政府投资条例第九、十三条';link.target='_blank';link.rel='noopener';journeyDetail.append(link);}if(matchMedia('(max-width:900px)').matches)journeyDetail.scrollIntoView({block:'start',behavior:'smooth'});}));
+if(Number(button.dataset.journey)===47){const source=document.createElement('a');source.href='https://www.ndrc.gov.cn/fzggw/jgsj/zys/sjdt/202105/t20210508_1279453.html';source.target='_blank';source.rel='noopener';source.textContent='国家发展改革委 · 项目代码申请时点';journeyDetail.append(source);}if ([8,39,5].includes(Number(button.dataset.journey))){const link=document.createElement('a');const scheme=Number(button.dataset.journey)===5;link.href=scheme?'https://www.wuzhong.gov.cn/sy/gsgg/202411/P020241121526222966570.pdf':'https://fgw.beijing.gov.cn/fgwzwgk/2024zcwj/flfggz/fg/xzfg/202004/t20200421_3728867.htm';link.textContent=scheme?'地方方案实例 · 吴忠市':'依据 · 政府投资条例第九、十三条';link.target='_blank';link.rel='noopener';journeyDetail.append(link);}}));
 </script>
 <style>
 .journey-substeps{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:12px 0 20px}.journey-substeps button+button{margin-top:16px;position:relative}.journey-substeps button+button::before{content:"↓";position:absolute;top:-19px;left:22px;color:#7b96bc;font-weight:700}.journey-substeps .step-label{display:inline-block;color:#315fbb;font-weight:700;margin-right:8px}.journey-substeps .step-hint{display:inline-block;color:#667995;font-size:13px;margin-left:6px}
 .journey-substeps button{background:#f2f6fd;border:1px solid #d4e2f5;color:#234a7c;border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;font:inherit;font-size:14px}
 .journey-substeps button[aria-pressed="true"]{background:#dbe9ff;border-color:#6693df;color:#173e78;font-weight:700}
 .journey-group-note{color:#526987;font-size:14px;line-height:1.5}
+ .journey-layout{display:block}.journey-detail{position:static;margin:10px 0 4px;scroll-margin:0}.journey-detail[hidden]{display:none}
 </style>
 <script>
 const compactGroups=[
@@ -381,6 +382,7 @@ const substepHints={
 35:'按项目进度及审查要求办理',36:'按规定确定采购时点',48:'开工前办理适用手续',
 37:'按规定办理，部分事项可分阶段开展',38:'根据验收移交条件衔接'
 };
+journeyDetail.hidden=true;
 const originalJourneyButtons=new Map([...document.querySelectorAll('[data-journey]')].map(button=>[Number(button.dataset.journey),button]));
 document.querySelectorAll('.journey-stage').forEach((stage,stageIndex)=>{
  const container=stage.querySelector('.journey-nodes');
@@ -410,7 +412,17 @@ document.querySelectorAll('.journey-stage').forEach((stage,stageIndex)=>{
     journeyDetail.prepend(note,nav);
    }
   }
-  button.onclick=()=>showStep(ids[0]);
+  button.setAttribute('aria-expanded','false');
+  button.setAttribute('aria-controls','journey-detail');
+  button.onclick=()=>{
+   if(button.getAttribute('aria-expanded')==='true'){
+    button.setAttribute('aria-expanded','false');button.setAttribute('aria-pressed','false');
+    journeyDetail.hidden=true;return;
+   }
+   document.querySelectorAll('.compact-node').forEach(el=>el.setAttribute('aria-expanded','false'));
+   wrapper.append(journeyDetail);journeyDetail.hidden=false;button.setAttribute('aria-expanded','true');
+   showStep(ids[0]);
+  };
  });
 });
 </script>
